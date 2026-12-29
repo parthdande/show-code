@@ -1,0 +1,16 @@
+{
+  "name": "show-code",
+  "owner": {
+    "name": "parthdande"
+  },
+  "metadata": {
+    "description": "Shows source code and git diffs in a pane beside the chat"
+  },
+  "plugins": [
+    {
+      "name": "show-code",
+      "source": "./",
+      "description": "Ask in plain words (\"show me the health endpoint\") and the AI opens the file in a highlighted pane beside the chat, with the requested section boxed and marked. Markdown files render through leaf with mermaid diagrams as ASCII art; git diffs render git-colored; the open file live-reloads on disk changes."
+    }
+  ]
+}
