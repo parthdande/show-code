@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" alt="show-code" width="320">
+</p>
+
 # show-code
 
 A Claude Code **mod** (plugin) that shows source code — and git diffs — in a pane beside the chat.
