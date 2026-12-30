@@ -1,6 +1,9 @@
 {
   "name": "show-code",
   "version": "0.1.0",
+  "author": {
+    "name": "parthdande"
+  },
   "description": "A /show-code command that opens a pane showing a file, highlighted",
   "types": "./types/index.d.ts"
 }
