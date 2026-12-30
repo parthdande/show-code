@@ -16,6 +16,8 @@ Ask in plain words:
 - **File mode** — the whole file, with a visible line-number gutter on the left, comment lines in lighter grey, and the requested section (function, method, or route handler) in its own rounded accent-colored block. The header shows the filename, line count, and path.
 - **Diff mode** — a unified diff, colored the git way: `+` lines green, `−` lines red, `@@` hunk headers in the accent color, `---`/`+++` file headers dim.
 - **Markdown mode** — `.md` files are piped through **leaf** (`brew install leaf-markdown-viewer`), the terminal Markdown renderer that draws mermaid diagrams as ASCII art: the pane shows headings, tables, and the diagrams as box-drawing boxes and arrows. When leaf is not installed the pane falls back to the engine's built-in `Markdown` leaf (headings, tables, code fences).
+
+![a .md file rendered in the pane through leaf — mermaid diagram and pie chart as ASCII art](docs/md-render.png)
 - **Live reload** — while a file pane is open, a one-second poll watches the file's `mtime`; when it moves, the pane re-reads and re-marks the section, so edits in your editor show up without another ask. Diffs are snapshots and don't reload.
 
 ## Install
