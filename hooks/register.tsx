@@ -1,76 +1,11 @@
 import type { Register } from 'claude-code'
 import type { ShowDiff, ShowFile, ShowView } from '../types'
+import { extractSource } from './extract-source'
 
 const PANE = 'show-code'
 // Bare /show-code shows the mod's own code.
 const SELF = 'hooks/register.tsx'
 const view = { plugin: 'show-code', key: 'view' } as const
-
-// Braces that count: not inside a string literal, not after a // comment.
-// shortcut: raw strings with embedded quotes/braces are counted; rare,
-// and wrong by only a few lines, so not worth a full lexer.
-function countedBraces(line: string) {
-  let open = 0
-  let close = 0
-  let inStr = false
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i]
-    if (inStr) {
-      if (ch === '\\') i++
-      else if (ch === '"') inStr = false
-      continue
-    }
-    if (ch === '"') inStr = true
-    else if (ch === '/' && line[i + 1] === '/') break
-    else if (ch === '{') open++
-    else if (ch === '}') close++
-  }
-  return { open, close }
-}
-
-// Find the line where `symbol` is defined, include the comment block above
-// it, then run on until its braces balance: the whole handler.
-function extractSource(source: string, symbol?: string) {
-  const lines = source.split('\n')
-  if (!symbol) return { startLine: 1, endLine: lines.length }
-  const last = (pred: (line: string) => boolean) => {
-    for (let i = lines.length - 1; i >= 0; i--) if (pred(lines[i])) return i
-    return -1
-  }
-  let start: number
-  if (/\s/.test(symbol)) {
-    // A route like "DELETE /todos/{id}": the handler registers the base
-    // path ("DELETE /todos/") and reads the {id} off the URL, so match the
-    // route with its {params} stripped. The last occurrence wins, and the
-    // preferred one is a handler line — so the endpoint list at the top of
-    // the file never claims the mark.
-    const base = symbol.replace(/\{[^}]*\}/g, '')
-    start = last(line => line.includes(base) && /\bfunc\b|HandleFunc|Handle\b|Router/.test(line))
-    if (start === -1) start = last(line => line.includes(base))
-  } else {
-    const re = new RegExp(`^[ \\t]*(func\\s+)?(\\([^)]*\\)\\s+)?${symbol}\\s*\\(`)
-    start = last(line => re.test(line))
-    if (start === -1) start = last(line => line.includes(symbol))
-  }
-  if (start === -1) return { startLine: 0, endLine: 0 } // not found: nothing marked
-  // A match on a comment: swallow the whole contiguous block above it, so
-  // the doc comment ("// DELETE /todos/{id} — …") stays inside the mark.
-  while (start > 0 && /^\s*(\/\/|\/\*|\*)/.test(lines[start - 1]) && lines[start - 1].trim() !== '') {
-    start--
-  }
-
-  let depth = 0
-  let sawOpen = false
-  let end = start
-  for (let i = start; i < lines.length; i++) {
-    const { open, close } = countedBraces(lines[i])
-    depth += open - close
-    sawOpen = sawOpen || open > 0
-    end = i
-    if (sawOpen && depth <= 0) break
-  }
-  return { startLine: start + 1, endLine: end + 1 }
-}
 
 // .md files: leaf (leaf.rivolink.mg, `brew install leaf-markdown-viewer`)
 // renders markdown to terminal text — headings, tables, and mermaid
