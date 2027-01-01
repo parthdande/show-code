@@ -34,7 +34,10 @@ show-code/
 ├── .claude-plugin/plugin.json   # manifest: name, version, types entry
 ├── hooks/
 │   ├── hooks.json               # loads ./register.tsx
-│   └── register.tsx             # all behaviour: hooks + pane rendering
+│   ├── register.tsx             # hooks + pane rendering
+│   └── extract-source.ts        # section finder (imported by register.tsx)
+├── tests/
+│   └── extract-source.test.ts   # finder tests, run with `node --test tests/`
 └── types/index.d.ts             # PluginState contract (state key `view`)
 ```
 
@@ -65,11 +68,12 @@ Tool arguments arrive **beside** the event, not under `e.input`: the handler rea
 Given a `symbol` — a function name like `count`, or a route like `DELETE /todos/{id}` — the mod locates its lines:
 
 1. **Routes** (contain a space): strip `{params}` to get the base path the handler registers (`DELETE /todos/`), prefer lines that look like a handler (`HandleFunc`, `func`, `Router`), and take the **last** occurrence so an endpoint list in a file header comment never wins.
-2. **Plain names**: match `func Name(` / method forms; fall back to the last line containing the name.
+2. **Plain names**: match `func Name(` / method forms (regex-escaped, so a `.` in the symbol is literal); fall back to the last line containing the name.
 3. Swallow the contiguous comment block above the match, so the doc comment stays inside the mark.
 4. Walk forward with a brace counter until the braces balance — the whole handler. `countedBraces` ignores braces inside string literals and after `//` comments, so a `{id}` in a comment doesn't collapse the range to one line.
+5. A symbol that never opens a brace of its own (a one-line arrow, a route registration) stops early: at the next declaration (a line that opens a brace with balanced parentheses, that is not its own split signature) or at a brace it closes without having opened. Trailing blank lines are trimmed.
 
-No match → `{ startLine: 0, endLine: 0 }` and the file shows unmarked.
+No match → `{ startLine: 0, endLine: 0 }` and the file shows unmarked. The finder is covered by `tests/extract-source.test.ts` (plain `node --test tests/`, no dependencies); CI runs it on every release.
 
 ### Rendering the pane
 
@@ -161,19 +165,18 @@ flowchart LR
     E --> G["pane: <Markdown> leaf<br/>(engine's own renderer)"]
 ```
 
-Mod structure (all of `hooks/register.tsx`, 405 lines):
+Mod structure (`hooks/register.tsx`, 340 lines; the section finder lives in `hooks/extract-source.ts`, 99 lines):
 
 ```mermaid
 pie showData
-    "pane (ui.render)" : 134
-    "helpers (extract/brace/leaf/poll)" : 97
+    "pane (ui.render)" : 135
     "session.start (register tools)" : 71
-    "imports, constants, glue" : 34
-    "command.run + show_diff" : 39
-    "show_code handler" : 30
+    "command.run + show_code + show_diff" : 69
+    "helpers (leaf, poll, ensurePane)" : 49
+    "imports, constants, glue" : 16
 ```
 
-The pane renderer is by far the largest piece — it decides file vs diff vs leaf-rendered markdown and draws the box. The helpers (finding the section, counting braces, calling leaf, polling for edits) are second; the two `tool.call` handlers the model calls are each small.
+The pane renderer is by far the largest piece — it decides file vs diff vs leaf-rendered markdown and draws the box. The section finder was split out into `extract-source.ts` so the tests can import it without a JSX loader; it is the only thing `register.tsx` imports at runtime.
 
 ## Maintainer notes
 

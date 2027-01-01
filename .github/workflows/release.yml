@@ -13,10 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Node 24 strips TypeScript types natively; the runner's Node is older.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run tests
+        run: node --test tests/
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code
       - name: Validate plugin
-        run: claude plugin validate .
+        run: claude plugin validate . --profile directory --strict
 
   release:
     needs: validate
