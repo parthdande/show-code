@@ -37,7 +37,7 @@ show-code/
 │   ├── register.tsx             # hooks + pane rendering
 │   └── extract-source.ts        # section finder (imported by register.tsx)
 ├── tests/
-│   └── extract-source.test.ts   # finder tests, run with `node --test tests/`
+│   └── extract-source.test.ts   # finder tests, run with `node --test tests/*.test.ts`
 └── types/index.d.ts             # PluginState contract (state key `view`)
 ```
 
@@ -73,7 +73,7 @@ Given a `symbol` — a function name like `count`, or a route like `DELETE /todo
 4. Walk forward with a brace counter until the braces balance — the whole handler. `countedBraces` ignores braces inside string literals and after `//` comments, so a `{id}` in a comment doesn't collapse the range to one line.
 5. A symbol that never opens a brace of its own (a one-line arrow, a route registration) stops early: at the next declaration (a line that opens a brace with balanced parentheses, that is not its own split signature) or at a brace it closes without having opened. Trailing blank lines are trimmed.
 
-No match → `{ startLine: 0, endLine: 0 }` and the file shows unmarked. The finder is covered by `tests/extract-source.test.ts` (plain `node --test tests/`, no dependencies); CI runs it on every release.
+No match → `{ startLine: 0, endLine: 0 }` and the file shows unmarked. The finder is covered by `tests/extract-source.test.ts` (plain `node --test tests/*.test.ts`, no dependencies); CI runs it on every release.
 
 ### Rendering the pane
 
